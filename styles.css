@@ -908,3 +908,67 @@ dialog::backdrop {
 .footer-links a[aria-current="page"] {
   color: var(--orange);
 }
+
+/* WHAT WE PROVIDE - PREMIUM SERVICE CARDS */
+
+.service-section .provide-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: service;
+}
+
+.service-section .provide-list li {
+    counter-increment: service;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.65);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.service-section .provide-list li::before {
+    content: counter(service, decimal-leading-zero);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.service-section .provide-list li strong {
+    display: block;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.service-section .provide-list li p {
+    margin: 0;
+    max-width: 42ch;
+}
+
+@media (max-width: 640px) {
+    .service-section .provide-list {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .service-section .provide-list li {
+        padding: 22px;
+    }
+}
