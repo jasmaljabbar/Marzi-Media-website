@@ -428,6 +428,221 @@ p {
   }
 }
 
+/* Hero Snake Easter egg (snake.js). The hero's own 41px grid is the game board: a canvas behind the
+   hero content first lets a tiny dot snake sneak along the grid lines under the slogans, then, after
+   "Feed the snake", draws the playable snake on the grid cells. Text and buttons stay on top and
+   clickable. Desktop pointers only: nothing here shows on phones, touch tablets or without JS. */
+.snake-start,
+.snake-field,
+.snake-hud {
+  display: none;
+}
+.snake-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.snake-mark i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--yellow);
+}
+.snake-mark i:nth-child(2) {
+  background: var(--orange);
+}
+.snake-mark i:nth-child(3) {
+  background: var(--red);
+}
+.snake-mark i:nth-child(4) {
+  border-radius: 50%;
+  background: var(--ink);
+}
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+  .hero.snake-on {
+    background-image:
+      linear-gradient(#ebe4da 1px, transparent 1px),
+      linear-gradient(90deg, #ebe4da 1px, transparent 1px);
+  }
+  .hero.snake-on:focus {
+    outline: none;
+  }
+  .snake-start:not([hidden]) {
+    display: inline-flex;
+  }
+  .snake-field:not([hidden]) {
+    display: block;
+  }
+  .snake-hud:not([hidden]) {
+    display: grid;
+  }
+}
+/* The way in reads as a hint on the board rather than a button: no fill until hovered. */
+.snake-start {
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-top: 20px;
+  padding: 8px 16px;
+  border: 1px dashed transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 180ms var(--ease);
+}
+.snake-start:hover,
+.snake-on .snake-start {
+  border-color: #d6ccc1;
+  background: #fff;
+}
+.snake-start:hover {
+  transform: translateY(-1px);
+}
+.snake-start-label {
+  text-decoration: underline dotted #c9bfb4;
+  text-underline-offset: 4px;
+}
+.snake-start-note {
+  font-family: var(--serif);
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.snake-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Score chip: lines up with the header's right edge, above the snake and clear of the hero copy. */
+.snake-hud {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: max(var(--gutter), calc((100% - var(--container)) / 2));
+  gap: 6px;
+  padding: 9px 10px 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffffe6;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 16px 32px -26px #1c121073;
+  text-align: left;
+}
+.snake-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.snake-stat {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.snake-stat b {
+  display: inline-block;
+  min-width: 2ch;
+  margin-left: 4px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.snake-hud-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.snake-hud-row .snake-hud-button:first-of-type {
+  margin-left: auto;
+}
+.snake-hud-row .snake-hud-button + .snake-hud-button {
+  margin-left: -8px;
+}
+.snake-hud-button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.snake-status {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .snake-field:not([hidden]),
+  .snake-hud:not([hidden]) {
+    animation: snake-fade 360ms var(--ease) both;
+  }
+  .snake-stat b.is-bump {
+    animation: snake-bump 260ms var(--ease);
+  }
+  .snake-start .snake-mark i {
+    animation: snake-slither 1.4s ease-in-out infinite;
+  }
+  .snake-start .snake-mark i:nth-child(2) {
+    animation-delay: -0.15s;
+  }
+  .snake-start .snake-mark i:nth-child(3) {
+    animation-delay: -0.3s;
+  }
+  .snake-start .snake-mark i:nth-child(4) {
+    animation-delay: -0.45s;
+  }
+  .snake-start:hover .snake-mark i {
+    animation-duration: 0.7s;
+  }
+}
+@keyframes snake-slither {
+  0%,
+  100% {
+    transform: translateY(1.5px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes snake-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes snake-bump {
+  50% {
+    transform: scale(1.25);
+    color: var(--red);
+  }
+}
+
 /* Client strip */
 .clients {
   padding-block: 44px 8px;
@@ -1336,7 +1551,10 @@ p {
 @media print {
   .site-header,
   .chat-fab,
-  .crew-row {
+  .crew-row,
+  .snake-start:not([hidden]),
+  .snake-field:not([hidden]),
+  .snake-hud:not([hidden]) {
     display: none;
   }
 }

@@ -33,6 +33,7 @@
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="home.css" />
   <script src="script.js" defer></script>
+  <script src="snake.js" defer></script>
   <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -216,6 +217,33 @@
               <use href="#icon-arrow-up-right" />
             </svg></a><a class="button button-yellow" href="#services">Our services</a>
         </div>
+        <!-- Desktop-only Easter egg (snake.js): a tiny snake sneaks along the hero grid, and this hint
+             turns the grid into a Snake board. Hidden on phones, touch tablets and without JavaScript. -->
+        <button class="snake-start" type="button" data-snake-start hidden>
+          <span class="snake-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="snake-start-label" data-snake-label>Feed the snake</span>
+          <span class="snake-start-note" data-snake-note>desktop only!</span>
+        </button>
+      </div>
+      <canvas class="snake-field" aria-hidden="true" data-snake-field hidden></canvas>
+      <div class="snake-hud" role="group" aria-label="Snake game" data-snake-hud hidden>
+        <div class="snake-hud-row">
+          <span class="snake-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <p class="snake-stat">Score <b data-snake-score>0</b></p>
+          <p class="snake-stat">Best <b data-snake-best>0</b></p>
+          <button class="snake-hud-button" type="button" aria-label="Restart game" title="Restart (R)"
+            data-snake-restart>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" />
+            </svg>
+          </button>
+          <button class="snake-hud-button" type="button" aria-label="Exit game" title="Exit (Esc)" data-snake-exit>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <p class="snake-status" role="status" data-snake-status>Welcome to Marzi Arcade · arrow keys to play</p>
       </div>
     </section>
 
