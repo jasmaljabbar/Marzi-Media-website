@@ -24,7 +24,7 @@ If any detail changes, update it everywhere it appears: the header and contact s
 - `work.html`: every portfolio project, with links to the matching service pages.
 - `services/*.html`: ten service pages.
 - `404.html`: the page GitHub Pages shows for any missing URL. Its links and assets are root-relative (`/home.css`) because it can be served at any depth.
-- `offline.html`: shown instead of the browser's own error page when a visitor loses their connection. Fully self-contained (inline CSS and JS, no external requests) so it can run entirely from the service worker cache: a short message plus a standalone snake game, unrelated to the one in `snake.js`.
+- `offline.html`: shown instead of the browser's own error page when a visitor loses their connection. Fully self-contained (inline CSS and JS, no external requests) so it can run entirely from the service worker cache: a short message plus a standalone snake game. The game exists only here, in offline mode; the online pages have none.
 - `sw.js`: the service worker. It does not cache or intercept any normal page or asset — every request except a page navigation goes straight to the network. It only precaches `offline.html` and serves it when a navigation fails offline. Bump `CACHE_VERSION` inside it whenever `offline.html` changes, so visitors don't get served a stale offline page from an old cache.
 - `register-sw.js`: loaded by every page (root-relative, so it works at any depth) to register `sw.js`. Requires HTTPS — see Deploy below.
 - `home.css`: styles for the home, work and 404 pages.

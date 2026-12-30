@@ -494,6 +494,28 @@
       .btn:active {
         transform: scale(0.96);
       }
+      /* Retry while it checks whether the site is back. */
+      .btn-spinner {
+        display: none;
+        width: 1.05em;
+        height: 1.05em;
+        border: 2.5px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      .btn.is-checking {
+        cursor: progress;
+      }
+      .btn.is-checking:active {
+        transform: none;
+      }
+      .btn.is-checking .btn-icon {
+        display: none;
+      }
+      .btn.is-checking .btn-spinner {
+        display: inline-block;
+      }
       .hint {
         margin: 0;
         font-size: clamp(11px, 2.8cqw, 13px);
@@ -822,6 +844,11 @@
           transform: translateX(2px);
         }
       }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       @keyframes shimmer {
         to {
           background-position: -200% 0;
@@ -947,8 +974,10 @@
                 <p class="screen-title" id="over-title">Game over</p>
                 <p class="big-score gradient-text" id="over-score">0</p>
                 <p class="over-best">Best <b id="over-best">0</b></p>
-                <button type="button" class="btn btn-primary" data-action="play">
-                  <svg aria-hidden="true"><use href="#i-restart" /></svg>Play again
+                <button type="button" class="btn btn-primary" data-action="retry" id="over-retry">
+                  <svg class="btn-icon" aria-hidden="true"><use href="#i-restart" /></svg>
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span data-label>Retry</span>
                 </button>
                 <p class="hint">
                   <span class="only-keys">Or press an arrow key</span>
@@ -1390,9 +1419,77 @@
           if (state === "playing") pause();
           else play();
         });
+        /* Game-over Retry. If the visitor is back online and the site itself answers, return them to
+           the page they were trying to open. Otherwise (no network, slow or failing server) start a
+           fresh offline round, exactly as before. Other restarts (arrow keys, swipe, pad, pause
+           button) stay instant and offline. */
+        const overRetry = document.getElementById("over-retry");
+        const overRetryLabel = overRetry.querySelector("[data-label]");
+        const HEALTH_TIMEOUT = 4000;
+        let recovering = false;
+
+        // navigator.onLine === false is decisive; true only means some network exists, so a real
+        // request to the site must succeed too. HEAD keeps it tiny, no-store skips the HTTP cache,
+        // and sw.js lets non-navigation requests through to the network untouched.
+        const siteReachable = async () => {
+          if (!navigator.onLine) return false;
+          const controller = typeof AbortController === "function" ? new AbortController() : null;
+          let timer = 0;
+          const timeout = new Promise((resolve) => {
+            timer = window.setTimeout(() => {
+              if (controller) controller.abort();
+              resolve(false);
+            }, HEALTH_TIMEOUT);
+          });
+          const probe = fetch("/", {
+            method: "HEAD",
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined,
+          })
+            .then((response) => response.ok)
+            .catch(() => false);
+          try {
+            return await Promise.race([probe, timeout]);
+          } finally {
+            window.clearTimeout(timer);
+          }
+        };
+
+        // sw.js serves this page in place of the one that failed, so the address bar still holds the
+        // visitor's destination. Opened directly as /offline.html, go to the home page instead.
+        const onlineTarget = () =>
+          /\/offline\.html$/.test(window.location.pathname) ? "/" : window.location.href;
+
+        const setRetryChecking = (checking, label) => {
+          overRetry.disabled = checking;
+          overRetry.classList.toggle("is-checking", checking);
+          overRetryLabel.textContent = label;
+        };
+
+        const retryAfterGameOver = async () => {
+          if (recovering) return;
+          recovering = true;
+          setRetryChecking(true, "Checking connection…");
+          statusOut.textContent = "Checking connection…";
+          if (await siteReachable()) {
+            // Stays locked from here on, so there is only ever one redirect.
+            setRetryChecking(true, "Back online — loading…");
+            statusOut.textContent = "Back online — loading the site…";
+            window.location.replace(onlineTarget());
+            return;
+          }
+          setRetryChecking(false, "Retry");
+          recovering = false;
+          play();
+        };
+
         overlay.addEventListener("click", (event) => {
           const button = event.target.closest("button[data-action]");
           if (!button) return;
+          if (button.dataset.action === "retry") {
+            retryAfterGameOver();
+            return;
+          }
           if (button.dataset.action === "restart") reset();
           play();
         });
