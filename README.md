@@ -24,6 +24,9 @@ If any detail changes, update it everywhere it appears: the header and contact s
 - `work.html`: every portfolio project, with links to the matching service pages.
 - `services/*.html`: ten service pages.
 - `404.html`: the page GitHub Pages shows for any missing URL. Its links and assets are root-relative (`/home.css`) because it can be served at any depth.
+- `offline.html`: shown instead of the browser's own error page when a visitor loses their connection. Fully self-contained (inline CSS and JS, no external requests) so it can run entirely from the service worker cache: a short message plus a standalone snake game, unrelated to the one in `snake.js`.
+- `sw.js`: the service worker. It does not cache or intercept any normal page or asset — every request except a page navigation goes straight to the network. It only precaches `offline.html` and serves it when a navigation fails offline. Bump `CACHE_VERSION` inside it whenever `offline.html` changes, so visitors don't get served a stale offline page from an old cache.
+- `register-sw.js`: loaded by every page (root-relative, so it works at any depth) to register `sw.js`. Requires HTTPS — see Deploy below.
 - `home.css`: styles for the home, work and 404 pages.
 - `styles.css`: styles for the service pages only. Rules that only the old home page used were removed in November 2026. That cut the file from 96 KB to 17 KB, and before-and-after screenshots of all ten pages at three widths were pixel-identical.
 - `script.js`: loaded by the home and work pages. It sets the footer year, turns the contact form into a WhatsApp message and moves the crew rows with scroll. Everything works in a simpler form without it.
@@ -75,7 +78,9 @@ Icons are SVG symbols in a sprite at the top of each page's `<body>`: `icon-arro
 
 ## Deploy to GitHub Pages
 
-The site deploys from the root of the `main` branch. Upload or push `index.html`, `work.html`, `404.html`, `home.css`, `styles.css`, `script.js`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`, the `services` folder and the `assets` folder. Do not upload ZIP archives, QA screenshots or the original portfolio PDF.
+The site deploys from the root of the `main` branch. Upload or push `index.html`, `work.html`, `404.html`, `offline.html`, `home.css`, `styles.css`, `script.js`, `register-sw.js`, `sw.js`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`, the `services` folder, the `blog` folder and the `assets` folder. Do not upload ZIP archives, QA screenshots or the original portfolio PDF.
+
+Also tick **Settings › Pages › Enforce HTTPS** if it isn't already — `sw.js` can only register on a secure origin, and until this is enabled the `http://` address keeps serving the site unencrypted alongside `https://`.
 
 GitHub's instructions for configuring a publishing source: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
