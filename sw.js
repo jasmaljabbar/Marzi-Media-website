@@ -6,7 +6,7 @@
 
    Bump CACHE_VERSION whenever offline.html (or an asset it references) changes; the old cache is
    deleted on the next activate so visitors never get served a stale offline page. */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `marzi-offline-${CACHE_VERSION}`;
 const PRECACHE_URLS = ["/offline.html", "/assets/favicon.svg"];
 
